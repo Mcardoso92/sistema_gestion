@@ -1,6 +1,19 @@
 # Guía de deploy de Veltika
 
-Esta guía documenta el procedimiento usado para publicar Veltika en AWS EC2 con Windows Server, IIS, SQL Server Express y ASP.NET Core 9.
+Esta guía describe cómo publicar Veltika sobre .NET 10 LTS en AWS EC2 con Windows Server, IIS y SQL Server Express.
+
+## Antes de publicar .NET 10 en IIS
+
+La validación local no acredita la versión instalada en la EC2. Antes de detener un sitio o aplicar SQL, comprobá en el servidor:
+
+```powershell
+dotnet --list-runtimes
+```
+
+- Confirmá que figuren `Microsoft.NETCore.App 10.0.x` y `Microsoft.AspNetCore.App 10.0.x` para la arquitectura del App Pool. Verificá también el módulo `AspNetCoreModuleV2` en IIS.
+- Si falta algún componente, detené el despliegue y programá la instalación o reparación del [Hosting Bundle de .NET 10](https://dotnet.microsoft.com/es-es/download/dotnet/10.0). Un [reinicio de IIS](https://learn.microsoft.com/aspnet/core/host-and-deploy/iis/hosting-bundle?view=aspnetcore-10.0) puede afectar ambos sitios porque QA y producción comparten la EC2. Volvé a comprobar los componentes después del mantenimiento.
+- Confirmá que el paquete corresponde a `net10.0` en `Aplicacion\saas.runtimeconfig.json` y que la publicación anterior dispone del runtime necesario si se debe revertir.
+- Revisá el SQL idempotente y el historial de migraciones de cada destino. Validá primero el paquete en [QA](Guia%20de%20staging%20Veltika.md). Para producción, usá el mismo ZIP y SHA256 aprobados y obtené autorización explícita.
 
 ## Arquitectura actual
 
@@ -40,7 +53,7 @@ La automatización mantiene un control manual entre la PC y el servidor:
 
 ### Generar el paquete
 
-Primero actualizar `main` y confirmar que esté limpia:
+El empaquetador exige `main` limpia. Para publicar .NET 10, verificar primero que el cambio esté integrado en esa rama y que la PC tenga el SDK de .NET 10.
 
 ```powershell
 git switch main
@@ -48,9 +61,11 @@ git pull origin main
 git status
 ```
 
-Desde la raíz del repositorio:
+Desde la raíz, restaurar el manifiesto local `dotnet-tools.json` y confirmar que `dotnet ef --version` coincida con la versión declarada. Si la restauración falla, detener el proceso antes de empaquetar.
 
 ```powershell
+dotnet tool restore
+dotnet ef --version
 .\Scripts\Deploy\Crear-PaqueteDeploy.ps1
 ```
 
@@ -92,7 +107,7 @@ El script exige escribir `DESPLEGAR` y después:
 8. Instala la nueva versión.
 9. Conserva `wwwroot\uploads` productivo.
 10. Restaura permisos de uploads.
-11. Reinicia IIS y exige HTTP 200.
+11. Inicia el App Pool y el sitio de destino en IIS y exige HTTP 200.
 12. Ejecuta un backup SQL posterior.
 
 `-I` es obligatorio porque activa `QUOTED_IDENTIFIER`, requerido por SQL Server para índices filtrados.
@@ -102,7 +117,7 @@ El script exige escribir `DESPLEGAR` y después:
 ### En la PC
 
 1. Confirmar `main` limpia y sincronizada.
-2. Ejecutar build y tests.
+2. Ejecutar `dotnet tool restore` desde la raíz, compilar y ejecutar las pruebas en Release.
 3. Publicar en Release en una carpeta nueva.
 4. Eliminar del paquete `appsettings.Development.json`.
 5. Eliminar del paquete `wwwroot\uploads`.
@@ -137,7 +152,7 @@ dotnet ef migrations script --idempotent `
 15. Renombrar la publicación anterior.
 16. Copiar la nueva publicación.
 17. Recuperar uploads y otorgar `Modify` a `IIS AppPool\VeltikaPool` solo sobre esa carpeta.
-18. Reiniciar IIS y verificar HTTP 200.
+18. Iniciar el App Pool y el sitio de destino en IIS y verificar HTTP 200.
 19. Ejecutar un backup SQL posterior.
 20. Conservar únicamente los últimos 2 respaldos de publicación, archivos e IIS del ambiente desplegado.
 21. Eliminar siempre el directorio temporal del despliegue, incluso si el proceso falla.

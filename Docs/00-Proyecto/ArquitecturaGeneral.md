@@ -1,10 +1,10 @@
 # Arquitectura General - Veltika
 
-Versión: 2.0
+Versión: 2.1
 
 Autor: Mariano Gabriel Cardoso
 
-Última actualización: 01/09/2026
+Última actualización: 28/12/2026
 
 ---
 
@@ -51,9 +51,17 @@ La prioridad no es construir una arquitectura teóricamente perfecta, sino una a
 ## Backend
 
 - C#.
-- ASP.NET Core MVC (.NET 9).
-- Entity Framework Core.
-- ASP.NET Core Identity.
+- ASP.NET Core MVC 10 sobre .NET 10 LTS (`net10.0`).
+- Entity Framework Core 10 con el proveedor de SQL Server.
+- ASP.NET Core Identity 10.
+
+## Migración a .NET 10 LTS
+
+El 28/12/2026 se validó la migración local registrada en `9e41852`. La aplicación y las pruebas compilan para `net10.0`. Se conservan MVC, Razor, Identity y SQL Server. EF Core, su proveedor de SQL Server y la herramienta local `dotnet-ef` quedaron en 10.0.16.
+
+- **Compilación y pruebas.** Release sin advertencias ni errores. Pasaron las 151 pruebas automatizadas. La auditoría de NuGet no detectó vulnerabilidades conocidas en los orígenes consultados. La actualización de xUnit 2 a v3 quedó pendiente por separado.
+- **Persistencia.** El modelo coincidió con el snapshot. En `Saas_DB` figuraban aplicadas las 29 migraciones existentes. La actualización del framework no requirió una migración nueva. Cada ambiente debe comprobar su propio historial.
+- **Verificación manual.** Se verificaron el inicio de la aplicación en Visual Studio 2026 y los flujos revisados en el entorno local. Quedaron pendientes la regresión restante y la validación de la publicación en QA y producción.
 
 ## Base de datos
 
@@ -82,7 +90,8 @@ La prioridad no es construir una arquitectura teóricamente perfecta, sino una a
 
 - Git.
 - GitHub.
-- Visual Studio / Visual Studio Code según el entorno de trabajo.
+- SDK de .NET 10 y Visual Studio 2026 o Visual Studio Code.
+- `dotnet-ef` local, versionado en `dotnet-tools.json`. Restaurar con `dotnet tool restore` desde la raíz.
 - PowerShell para automatización de deploy y tareas operativas.
 
 ---
@@ -482,7 +491,7 @@ El flujo contempla:
 7. Aplicación de migraciones.
 8. Reemplazo controlado de archivos.
 9. Conservación de uploads productivos.
-10. Reinicio de IIS.
+10. Inicio del App Pool y del sitio de destino en IIS.
 11. Verificación HTTP.
 12. Backup posterior.
 
