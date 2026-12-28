@@ -27,83 +27,59 @@
           data-categorias-producto-url="@Url.Action("ObtenerCategoriasProducto", "Compra")">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger form-validation-summary"></div>
 
-        <div class="row g-4 align-items-start mb-4">
-            <div class="col-lg-8">
-                <div class="form-card">
-                    <div class="card-body p-4">
-                <h2 class="section-title section-title--divided">
-                    <span class="material-symbols-outlined icon-sm">receipt_long</span>
-                    Información general
-                </h2>
+        <div class="form-card p-3 px-md-4 mb-3">
+            <h2 class="section-title section-title--divided">
+                <span class="material-symbols-outlined icon-sm">receipt_long</span>
+                Información general
+            </h2>
 
-                <div class="row g-3">
-                    @if (esSuperAdmin)
-                    {
-                        <div class="col-md-6">
-                            <label asp-for="EmpresaId" class="form-label">Empresa <span class="text-danger">*</span></label>
-                            <select asp-for="EmpresaId" asp-items="Model.Empresas" class="form-select" id="empresaSelect">
-                                <option value="">-- Seleccione una empresa --</option>
-                            </select>
-                            <span asp-validation-for="EmpresaId" class="text-danger text-sm"></span>
-                        </div>
-                    }
-
-                    <div class="col-md-6">
-                        <label asp-for="ProveedorId" class="form-label">Proveedor <span class="text-danger">*</span></label>
-                        <div class="d-flex align-items-center gap-2">
-                            <select asp-for="ProveedorId" asp-items="Model.Proveedores" class="form-select flex-grow-1">
-                                <option value="">-- Seleccione un proveedor --</option>
-                            </select>
-                            <button type="button" id="nuevoProveedorBtn" class="btn btn-quick-create" title="Crear proveedor" aria-label="Crear proveedor">
-                                <span class="material-symbols-outlined">add</span>
-                            </button>
-                        </div>
-                        <span asp-validation-for="ProveedorId" class="text-danger text-sm"></span>
+            <div class="row g-3">
+                @if (esSuperAdmin)
+                {
+                    <div class="col-12 col-md-6 col-xl-3">
+                        <label asp-for="EmpresaId" class="form-label">Empresa <span class="text-danger d-inline">*</span></label>
+                        <select asp-for="EmpresaId" asp-items="Model.Empresas" class="form-select" id="empresaSelect">
+                            <option value="">-- Seleccione una empresa --</option>
+                        </select>
+                        <span asp-validation-for="EmpresaId" class="text-danger text-sm"></span>
                     </div>
+                }
 
-                    <div class="col-md-4">
-                        <label asp-for="TipoComprobante" class="form-label">Tipo de comprobante</label>
-                        <input asp-for="TipoComprobante" class="form-control" maxlength="30" placeholder="Ej.: Factura A, Remito" />
-                        <span asp-validation-for="TipoComprobante" class="text-danger text-sm"></span>
+                <div class="col-12 @(esSuperAdmin ? "col-md-6 col-xl-3" : "col-xl-6")">
+                    <label asp-for="ProveedorId" class="form-label">Proveedor <span class="text-danger d-inline">*</span></label>
+                    <div class="d-flex align-items-center gap-2">
+                        <select asp-for="ProveedorId" asp-items="Model.Proveedores" class="form-select flex-grow-1">
+                            <option value="">-- Seleccione un proveedor --</option>
+                        </select>
+                        <button type="button" id="nuevoProveedorBtn" class="btn btn-quick-create" title="Crear proveedor" aria-label="Crear proveedor">
+                            <span class="material-symbols-outlined">add</span>
+                        </button>
                     </div>
-
-                    <div class="col-md-4">
-                        <label asp-for="NumeroComprobante" class="form-label">Número de comprobante</label>
-                        <input asp-for="NumeroComprobante" class="form-control" maxlength="50" placeholder="Ej.: 0001-00001234" />
-                        <span asp-validation-for="NumeroComprobante" class="text-danger text-sm"></span>
-                    </div>
-
-                    <div class="col-12">
-                        <label asp-for="Observaciones" class="form-label">Observaciones</label>
-                        <textarea asp-for="Observaciones" class="form-control" rows="3" maxlength="500" placeholder="Información adicional sobre la compra..."></textarea>
-                        <span asp-validation-for="Observaciones" class="text-danger text-sm"></span>
-                    </div>
+                    <span asp-validation-for="ProveedorId" class="text-danger text-sm"></span>
                 </div>
-                    </div>
-                </div>
-            </div>
 
-            <div class="col-lg-4">
-                <div class="help-guide-panel">
-                    <h2 class="help-guide-title">Guía de Ayuda</h2>
-                    <div class="help-guide-item">
-                        <span class="material-symbols-outlined help-guide-item__icon">local_shipping</span>
-                        <div><h3 class="help-guide-item__title">Proveedor</h3><p class="help-guide-item__text">Seleccioná el proveedor de la compra. Si todavía no existe, podés crearlo desde el botón +.</p></div>
-                    </div>
-                    <div class="help-guide-item">
-                        <span class="material-symbols-outlined help-guide-item__icon">inventory_2</span>
-                        <div><h3 class="help-guide-item__title">Stock y costo</h3><p class="help-guide-item__text">Al guardar, se actualiza el último costo y solo se incorporan al stock los productos que controlan existencias.</p></div>
-                    </div>
-                    <div class="help-guide-item">
-                        <span class="material-symbols-outlined help-guide-item__icon">sell</span>
-                        <div><h3 class="help-guide-item__title">Precio de venta</h3><p class="help-guide-item__text">El nuevo precio es opcional. Si lo dejás vacío, el precio de venta actual no se modifica.</p></div>
-                    </div>
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label asp-for="TipoComprobante" class="form-label">Tipo de comprobante</label>
+                    <input asp-for="TipoComprobante" class="form-control" maxlength="30" placeholder="Ej.: Factura A, Remito" />
+                    <span asp-validation-for="TipoComprobante" class="text-danger text-sm"></span>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label asp-for="NumeroComprobante" class="form-label">Número de comprobante</label>
+                    <input asp-for="NumeroComprobante" class="form-control" maxlength="50" placeholder="Ej.: 0001-00001234" />
+                    <span asp-validation-for="NumeroComprobante" class="text-danger text-sm"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Observaciones" class="form-label">Observaciones</label>
+                    <textarea asp-for="Observaciones" class="form-control textarea-compact" rows="1" maxlength="500" placeholder="Información adicional sobre la compra..."></textarea>
+                    <span asp-validation-for="Observaciones" class="text-danger text-sm"></span>
                 </div>
             </div>
         </div>
 
         <div class="card table-card mb-4">
-            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <div class="card-header py-3 d-flex flex-wrap gap-3 justify-content-between align-items-center">
                 <div>
                     <h2 class="h6 mb-1">Productos de la compra</h2>
                     <p class="text-sm text-muted-custom mb-0">Ingresá cantidad, costo y, si corresponde, un nuevo precio de venta.</p>
@@ -116,7 +92,7 @@
                         <span class="material-symbols-outlined icon-sm">inventory_2</span>
                         Nuevo producto
                     </button>
-                    <button type="button" id="agregarProductoBtn" class="btn btn-v-outline">
+                    <button type="button" id="agregarProductoBtn" class="btn btn-v-primary">
                         <span class="material-symbols-outlined icon-sm">add</span>
                         Agregar producto
                     </button>
@@ -222,7 +198,7 @@
             </div>
         </div>
 
-        <div class="form-actions">
+        <div class="form-actions pb-5">
             <a asp-action="Index" class="btn btn-v-outline">Cancelar</a>
             <button type="submit" id="guardarCompraBtn" class="btn btn-v-primary">
                 <span class="material-symbols-outlined icon-sm">save</span>
