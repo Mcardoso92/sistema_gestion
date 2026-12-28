@@ -2,7 +2,7 @@
 
 > Documento de referencia del entorno productivo y la infraestructura actual de Veltika.
 
-Última actualización: 01/09/2026
+Última actualización: 28/12/2026
 
 ---
 
@@ -10,11 +10,11 @@
 
 **Proyecto:** Veltika
 
-**Stack principal:**
+**Stack del repositorio:**
 
-- ASP.NET Core MVC (.NET 9).
-- Entity Framework Core.
-- ASP.NET Identity.
+- ASP.NET Core MVC 10 sobre .NET 10 LTS (`net10.0`).
+- Entity Framework Core 10 con el proveedor de SQL Server.
+- ASP.NET Core Identity 10.
 - SQL Server.
 - Arquitectura MVC.
 - SaaS multiempresa.
@@ -92,7 +92,7 @@ Infraestructura inicial utilizada:
 Software principal:
 
 - IIS.
-- .NET Hosting Bundle.
+- ASP.NET Core Hosting Bundle para el runtime de la aplicación publicada.
 - SQL Server Express.
 - SQL Server Management Studio para administración cuando sea necesario.
 
@@ -103,7 +103,9 @@ Software principal:
 - [x] Security Groups configurados.
 - [x] Windows Server operativo.
 - [x] IIS instalado y configurado.
-- [x] .NET Hosting Bundle instalado.
+- [x] Hosting Bundle instalado para la publicación anterior.
+- [ ] Verificar los runtimes de .NET 10 y ASP.NET Core 10 y el módulo de IIS antes de publicar en la EC2.
+- [ ] Validar el paquete .NET 10 en QA y registrar el resultado antes de autorizar producción.
 - [x] SQL Server instalado.
 - [x] Aplicación ejecutándose mediante IIS.
 
@@ -205,13 +207,13 @@ El proceso incluye:
 9. Aplicación de migraciones.
 10. Reemplazo controlado de la publicación.
 11. Conservación de uploads productivos.
-12. Reinicio de IIS.
+12. Inicio del App Pool y del sitio de destino en IIS.
 13. Verificación HTTP posterior.
 14. Backup SQL posterior al deploy.
 
 La guía operativa completa está documentada en `Guia de deploy Veltika.md`.
 
-### Estado
+### Estado del proceso previo a .NET 10
 
 - [x] Publicación Release.
 - [x] Deploy productivo funcional.

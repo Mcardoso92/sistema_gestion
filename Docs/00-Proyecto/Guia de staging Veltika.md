@@ -19,12 +19,15 @@ producción. Los scripts detienen la ejecución si detectan esos recursos.
 
 ## 1. Preparar los archivos
 
-En la computadora de desarrollo, confirmar que el repositorio esté limpio y
-generar un único paquete candidato:
+Antes del primer despliegue de .NET 10, verificar el [Hosting Bundle y los runtimes de IIS](Guia%20de%20deploy%20Veltika.md) en la EC2 compartida.
+
+En la PC de desarrollo, usar el SDK de .NET 10 y confirmar que `main` esté limpia y contenga la migración. Restaurar las herramientas locales y verificar la versión de `dotnet-ef` antes de generar el paquete candidato:
 
 ```powershell
 Set-Location "C:\Users\Usuario\Desktop\Repo GitHub\sistema_gestion"
 git status
+dotnet tool restore
+dotnet ef --version
 powershell.exe -NoProfile -ExecutionPolicy Bypass `
     -File ".\Scripts\Deploy\Crear-PaqueteDeploy.ps1"
 ```

@@ -10,7 +10,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Estado-Piloto-15558d" alt="Estado: Piloto">
-  <img src="https://img.shields.io/badge/.NET-9-512bd4" alt=".NET 9">
+  <img src="https://img.shields.io/badge/.NET-10%20LTS-512bd4" alt=".NET 10 LTS">
   <img src="https://img.shields.io/badge/ASP.NET%20Core-MVC-512bd4" alt="ASP.NET Core MVC">
   <img src="https://img.shields.io/badge/Entity%20Framework-Core-6c3483" alt="Entity Framework Core">
   <img src="https://img.shields.io/badge/SQL%20Server-Database-cc2927" alt="SQL Server">
@@ -59,10 +59,10 @@ El proyecto nació como una iniciativa de aprendizaje y evolucionó hasta conver
 
 ## Stack técnico
 
-- .NET 9
-- ASP.NET Core MVC
-- Entity Framework Core 9
-- ASP.NET Core Identity
+- .NET 10 LTS (`net10.0`)
+- ASP.NET Core MVC 10
+- Entity Framework Core 10
+- ASP.NET Core Identity 10
 - SQL Server
 - LINQ
 - Bootstrap 5
@@ -115,50 +115,60 @@ Entre las decisiones implementadas se encuentran:
 
 ### Requisitos
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- SQL Server o SQL Server Express
-- Herramientas de Entity Framework Core 9
+- [SDK de .NET 10 LTS](https://dotnet.microsoft.com/es-es/download/dotnet/10.0) y SQL Server o SQL Server Express.
+- Para trabajar con Visual Studio, usar Visual Studio 2026. También se puede usar la CLI de .NET.
 
-### Pasos
+### Preparar la solución
 
-1. Clonar el repositorio:
+Si ya tenés el repositorio, abrí PowerShell en la carpeta de `Sistema_Gestion.sln` y omití la clonación.
 
-   ```bash
-   git clone https://github.com/Mcardoso92/sistema_gestion.git
-   cd sistema_gestion/saas
+```powershell
+git clone https://github.com/Mcardoso92/sistema_gestion.git
+Set-Location sistema_gestion
+```
+
+Ejecutá los comandos desde la raíz. `dotnet tool restore` instala la versión local de `dotnet-ef` declarada en [dotnet-tools.json](dotnet-tools.json). No hace falta instalarla globalmente.
+
+```powershell
+dotnet --version
+dotnet tool restore
+dotnet ef --version
+dotnet restore Sistema_Gestion.sln
+dotnet build Sistema_Gestion.sln -c Release --no-restore
+dotnet test Sistema_Gestion.sln -c Release --no-build
+```
+
+Las pruebas de persistencia de `saas.Tests` usan EF Core InMemory. Para verificar consultas y transacciones de SQL Server, hace falta probar también la aplicación con una base local.
+
+### Base de desarrollo y ejecución
+
+El perfil `https` usa `Development`. La configuración local apunta a `.\SQLEXPRESS` y `Saas_DB` con autenticación integrada de Windows. Revisá también User Secrets y las variables de entorno que puedan sobrescribir `ConnectionStrings:SaasDbContext`. Nunca uses una base de QA o producción para estos pasos.
+
+Si necesitás otra instancia local, configurala con User Secrets desde la raíz. Sustituí el marcador por tu conexión de desarrollo y evitá incluir contraseñas en el historial de la terminal.
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:SaasDbContext" "<conexion-local>" --project saas
+```
+
+1. Comprobá las migraciones registradas en la base local.
+
+   ```powershell
+   dotnet ef migrations list --project saas --startup-project saas --context SaasDbContext --configuration Release --no-build -- --environment Development
    ```
 
-2. Restaurar las dependencias:
+2. Solo para inicializar una base local nueva o aplicar migraciones pendientes revisadas, confirmá el destino y ejecutá el siguiente comando. Si la base está al día, omití este paso.
 
-   ```bash
-   dotnet restore
+   ```powershell
+   dotnet ef database update --project saas --startup-project saas --context SaasDbContext --configuration Release --no-build -- --environment Development
    ```
 
-3. Instalar la herramienta de migraciones si todavía no está disponible:
+3. Iniciá Veltika y abrí [https://localhost:7215](https://localhost:7215).
 
-   ```bash
-   dotnet tool install --global dotnet-ef --version 9.0.16
+   ```powershell
+   dotnet run --project saas --configuration Release --no-build --launch-profile https
    ```
 
-4. Configurar una conexión local sin modificar ni versionar archivos con secretos:
-
-   ```bash
-   dotnet user-secrets set "ConnectionStrings:SaasDbContext" "Server=.\\SQLEXPRESS;Database=Saas_DB;Integrated Security=true;Trust Server Certificate=true;"
-   ```
-
-5. Aplicar las migraciones:
-
-   ```bash
-   dotnet ef database update
-   ```
-
-6. Ejecutar la aplicación:
-
-   ```bash
-   dotnet run
-   ```
-
-La aplicación crea los roles necesarios al iniciar. Las cuentas se registran mediante los flujos controlados del sistema; el repositorio no incluye usuarios ni contraseñas predeterminadas.
+Al iniciar, la aplicación crea los roles faltantes. Las cuentas se registran mediante los flujos del sistema. El repositorio no incluye credenciales predeterminadas.
 
 ## Configuración sensible
 
