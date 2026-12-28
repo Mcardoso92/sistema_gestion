@@ -24,7 +24,17 @@ public class ImagenServiceTests
             Assert.EndsWith(".webp", resultado.Ruta);
 
             string rutaFisica = ObtenerRutaFisica(raiz, resultado.Ruta!);
-            using SKBitmap imagenGuardada = SKBitmap.Decode(rutaFisica);
+
+            Assert.True(File.Exists(rutaFisica));
+
+            byte[] bytes = File.ReadAllBytes(rutaFisica);
+
+            Assert.NotEmpty(bytes);
+
+            using var stream = new MemoryStream(bytes);
+            using SKBitmap? imagenGuardada = SKBitmap.Decode(stream);
+
+            Assert.NotNull(imagenGuardada);
             Assert.Equal(1200, imagenGuardada.Width);
             Assert.Equal(600, imagenGuardada.Height);
         }
